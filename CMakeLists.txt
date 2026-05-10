@@ -12,6 +12,10 @@ add_executable( datapath
     src/TapeSorter.cpp
 )
 
+add_executable( create_input_tape
+    src/CreateInputTape.cpp
+)
+
 target_include_directories(datapath PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 if(MSVC)
