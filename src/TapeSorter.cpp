@@ -1,4 +1,5 @@
 #include "TapeSorter.h"
+#include "FileTape.h"
 
 #include <stdexcept>
 #include <iostream>
@@ -8,29 +9,46 @@ TapeSorter::TapeSorter(std::string inputPath, std::string outputPath)
     : inputPath_(std::move(inputPath)), outputPath_(std::move(outputPath)) {}
 
 void TapeSorter::sort() {
-    std::ifstream input(inputPath_, std::ios::binary);
-    std::ofstream output(outputPath_, std::ios::binary | std::ios::trunc);
 
-    if (!input.is_open() || !output.is_open()) {
-        std::cout << "Error opening input or output file" << std::endl;
-        return;
+
+    std::ifstream in_size(inputPath_, std::ios::binary);
+    if (!in_size.is_open()) {
+        throw std::runtime_error("Failed to open input file: " + inputPath_);
     }
-    char buf[65536];
+    in_size.seekg(0, std::ios::end);
+    const std::streamoff bytes = in_size.tellg();
+    if (bytes < 0) {
+        throw std::runtime_error("Failed to get input file size: " + inputPath_);
+    }
 
-    while (true) {
-        input.read(buf, sizeof(buf));
-        std::streamsize n = input.gcount();
 
-        if (n > 0) {
-            output.write(buf, n);
-            if (!output) {
-                std::cout << "Error writing to output file: " << outputPath_ << std::endl;
-                return;
+    {
+        std::ofstream out_init(outputPath_, std::ios::binary | std::ios::trunc);
+        if (!out_init.is_open()) {
+            throw std::runtime_error("Failed to open output file: " + outputPath_);
+        }
+        if (bytes > 0) {
+            out_init.seekp(bytes - 1, std::ios::beg);
+            char zero = 0;
+            out_init.write(&zero, 1);
+            if (!out_init) {
+                throw std::runtime_error("Failed to resize output file: " + outputPath_);
             }
         }
-        if (n == 0) { 
-            break;
-        }
+    }
+
+
+
+
+    FileTape inputTape(inputPath_);
+    FileTape outputTape(outputPath_);
+
+    std::int32_t value;
+    while (!inputTape.eof()) {
+        value = inputTape.read();
+        outputTape.write(value);
+        inputTape.move_right();
+        outputTape.move_right();
     }
     std::cout << "End of input file" << std::endl;
 }
