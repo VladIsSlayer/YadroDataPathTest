@@ -1,5 +1,6 @@
 #include "TapeSorter.h"
 
+#include <fstream>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
@@ -9,6 +10,6 @@ int main(int argc, char* argv[]) {
     }
 
     TapeSorter sorter(argv[1], argv[2]);
-    (void)sorter;
+    sorter.sort();
     return 0;
 }
