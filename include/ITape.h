@@ -1,10 +1,12 @@
 #pragma once
 
+#include <cstdint>
+
 class ITape {
     public:
-        virtual int read() = 0;
+        virtual std::int32_t read() = 0;
 
-        virtual void write(int value) = 0;
+        virtual void write(std::int32_t value) = 0;
 
         virtual void move_right() = 0;
 
