@@ -62,7 +62,7 @@ void FileTape::move_right() {
         std::cerr << "Error: position is at the end of the tape" << std::endl;
         return;
     }
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    //std::this_thread::sleep_for(std::chrono::milliseconds(50));
     ++position_;
 }
 
@@ -71,13 +71,13 @@ void FileTape::move_left() {
         std::cerr << "Error: position is 0" << std::endl;
         return;
     }
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    //std::this_thread::sleep_for(std::chrono::milliseconds(50));
     --position_;
 }
 
 void FileTape::rewind() {
     position_ = 0;
-    std::this_thread::sleep_for(std::chrono::milliseconds(40*length_));
+    //std::this_thread::sleep_for(std::chrono::milliseconds(40*length_));
 }
 
 bool FileTape::eof() const {

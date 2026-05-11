@@ -16,10 +16,23 @@ add_executable( create_input_tape
     src/CreateInputTape.cpp
 )
 
+add_executable( verify_sort
+    src/VerifySort.cpp
+)
+
 target_include_directories(datapath PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 if(MSVC)
     target_compile_options(datapath PRIVATE /W4 /permissive-)
+    target_compile_options(verify_sort PRIVATE /W4 /permissive-)
 else()
     target_compile_options(datapath PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(verify_sort PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+enable_testing()
+add_test(
+    NAME verify_sort_default
+    COMMAND verify_sort
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+)
