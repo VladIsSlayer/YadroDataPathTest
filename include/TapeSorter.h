@@ -2,6 +2,7 @@
 
 #include <string>
 
+//Класс для сортировки ленты
 class TapeSorter {
     public:
         TapeSorter(std::string inputPath, std::string outputPath);
@@ -10,5 +11,4 @@ class TapeSorter {
     private:
         std::string inputPath_;
         std::string outputPath_;
-        std::size_t maxMemory_ = 5*1024; // 5 KB
 };

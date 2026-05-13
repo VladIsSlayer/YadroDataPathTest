@@ -3,8 +3,9 @@
 #include <random>
 #include <cstdint>
 
-int main() {
+//Создание входной ленты (рандомные числа от -2'000'000'000 до 2'000'000'000)
 
+int main() {
 
     std::ofstream out("tmp/input.bin", std::ios::binary | std::ios::trunc);
 

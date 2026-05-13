@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <cstddef>
 
+//Реализация интерфейса ITape для работы с файлом
+
 class FileTape final : public ITape {
 
     public:

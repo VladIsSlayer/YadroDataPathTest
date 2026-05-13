@@ -2,6 +2,7 @@
 #include "FileTape.h"
 #include "Merge.h"
 #include "Sort.h"
+#include "TapeTiming.h"
 
 #include <cstdint>
 #include <fstream>
@@ -9,10 +10,14 @@
 #include <utility>
 #include <vector>
 
+//Конструктор класса TapeSorter (принимает пути входной и выходной ленты)
 TapeSorter::TapeSorter(std::string inputPath, std::string outputPath)
     : inputPath_(std::move(inputPath)), outputPath_(std::move(outputPath)) {}
 
+//Функция для сортировки ленты
 void TapeSorter::sort() {
+
+    //Открываем входной файл и получаем размер ленты 
     std::ifstream in_size(inputPath_, std::ios::binary);
     if (!in_size.is_open()) {
         throw std::runtime_error("Failed to open input file: " + inputPath_);
@@ -27,6 +32,7 @@ void TapeSorter::sort() {
         return;
     }
 
+    //Задаем размер ленты для временных файлов
     {
         std::ofstream out_init(outputPath_, std::ios::binary | std::ios::trunc);
         std::ofstream out_tmp1("tmp/run_1.bin", std::ios::binary | std::ios::trunc);
@@ -54,6 +60,7 @@ void TapeSorter::sort() {
         }
     }
 
+    //Открываем входную, выходную временные ленты
     FileTape inputTape(inputPath_);
     FileTape outputTape(outputPath_);
     FileTape tmp1("tmp/run_1.bin");
@@ -61,11 +68,17 @@ void TapeSorter::sort() {
     FileTape tmp3("tmp/run_3.bin");
     FileTape tmp4("tmp/run_4.bin");
 
-    const std::size_t size_block =
-        (maxMemory_ >= sizeof(std::int32_t)) ? (maxMemory_ / sizeof(std::int32_t)) : 1;
+    // Размер блока (число int32 за серию в RAM): доля от max_ram_bytes 
+    // из конфига, чтобы не исчерпывать лимит под vector и метаданные.
+    const std::size_t size_block = sort_run_element_capacity();
 
+    //Вектор для хранения длин серий
     std::vector<std::size_t> run_lengths;
+
+    //Используем ли временную ленту 2
     bool use_second_tmp = false;
+
+    //Читаем входную ленту и сортируем ее в временные ленты по блокам
     while (!inputTape.eof()) {
         const std::size_t n = ::sort(inputTape, use_second_tmp ? tmp2 : tmp1, size_block);
         if (n == 0) {
@@ -79,11 +92,14 @@ void TapeSorter::sort() {
         return;
     }
 
+    
+    //Устанавливаем указатели на временные ленты
     FileTape* src_even = &tmp1;
     FileTape* src_odd = &tmp2;
     FileTape* dst0 = &tmp3;
     FileTape* dst1 = &tmp4;
 
+    //Слияние временных лент по парам, пока не останется одна серия
     while (run_lengths.size() > 1) {
         std::vector<std::size_t> next_lengths;
         merge_pass(*src_even, *src_odd, *dst0, *dst1, run_lengths, next_lengths);
@@ -92,5 +108,6 @@ void TapeSorter::sort() {
         std::swap(src_odd, dst1);
     }
 
+    //Копируем результат в выходную ленту
     copy_tape_to_tape(*src_even, outputTape, run_lengths[0]);
 }

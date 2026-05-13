@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+//Интерфейс для работы с лентой
+
 class ITape {
     public:
         virtual std::int32_t read() = 0;
